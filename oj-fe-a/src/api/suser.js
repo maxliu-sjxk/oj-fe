@@ -6,3 +6,15 @@ export const loginService = (userAccount, password) =>
         method: 'post',
         data: { userAccount, password }
     })
+
+export const getUserInfoService = () => 
+    service({
+        url: '/sysUser/info',
+        method: 'get'
+    })
+
+export const logoutService  = () => 
+    service({
+        url: '/sysUser/logout',
+        method: 'delete'
+    })

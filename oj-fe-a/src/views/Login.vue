@@ -6,8 +6,8 @@
     <div class="login-box">
       <div class="logo-box">
         <div class="right">
-          <div class="sys-name">比特OJ后台管理</div>
-          <div class="sys-sub-name">帮助100万学生就业帮助</div>
+          <div class="sys-name">在线OJ后台管理</div>
+          <div class="sys-sub-name">四角小裤儿</div>
         </div>
       </div>
       <div class="form-box">
@@ -49,9 +49,9 @@
     try {
       const loginResult = await loginService(userAccount.value, password.value)
       console.log(loginResult)
-      setToken(loginResult.token)
+      setToken(loginResult.data)
       ElMessage.success('登录成功')
-      router.push('/oj/system')
+      router.push('/oj/layout/cuser')
     } catch(error) {
       console.log("error: ", error)
     }

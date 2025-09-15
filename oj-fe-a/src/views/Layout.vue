@@ -4,16 +4,15 @@
       <el-dropdown>
         <span class="el-dropdown__box">
           <div>
-            <strong>当前用户：</strong>超级管理员
+            <strong>当前用户：</strong>{{ loginUser.nickName }}
           </div>
           <el-icon>
             <ArrowDownBold />
           </el-icon>
-          <!-- <el-icon><Lock /></el-icon> -->
         </span>
         <template #dropdown>
           <el-dropdown-menu>
-            <el-dropdown-item :icon="SwitchButton">退出登录</el-dropdown-item>
+            <el-dropdown-item :icon="SwitchButton" @click="logoutFun">退出登录</el-dropdown-item>
           </el-dropdown-menu>
         </template>
       </el-dropdown>
@@ -52,13 +51,47 @@
 </template>
 
 <script setup>
-    import {
+  import { getUserInfoService, logoutService } from '@/api/suser';
+  import router from '@/router';
+  import { removeToken } from '@/utils/cookie';
+  import {
     Management,
     ArrowDownBold,
     Lock,
     SwitchButton
     } from '@element-plus/icons-vue'
-    
+  import { ElMessage } from 'element-plus'; 
+  import { reactive } from 'vue';
+
+    const loginUser = reactive({
+      nickName: ''
+    })
+
+    const getUserInfo = async () => {
+      const userInfo = await getUserInfoService()
+      loginUser.nickName = userInfo.data.nickName 
+    }
+
+    const logoutFun = async () => {
+      //弹框
+      await ElMessageBox.confirm(
+        '确定要退出登录吗?',
+        '温馨提示',
+        {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        }
+      )
+      //用户点击确认后的后续逻辑
+      await logoutService()
+      removeToken()
+      ElMessage.success('退出成功')
+      router.push('/oj/login')
+    }
+
+    getUserInfo()
+
 </script>
 
 <style lang="scss" scoped>
