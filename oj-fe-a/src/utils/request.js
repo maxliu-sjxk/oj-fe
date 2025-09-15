@@ -1,6 +1,7 @@
 import axios from "axios"
 import { ElMessage } from "element-plus"
-import { getToken } from "./cookie"
+import { getToken, removeToken } from "./cookie"
+import router from "@/router"
 
 const service = axios.create({
     baseURL: '/dev-api',
@@ -25,6 +26,12 @@ service.interceptors.response.use(
     res => {
         const code = res.data.code
         const msg = res.data.msg
+        if (code === 3001) {
+            ElMessage.error(msg)
+            removeToken()
+            router.push('/oj/login')
+            return Promise.reject(new Error(msg))
+        }
         if (code != 1000) {
             ElMessage.error(msg)
             return Promise.reject(new Error(msg))

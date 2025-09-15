@@ -1,8 +1,14 @@
+import { getToken } from '@/utils/cookie'
+import { ElMessage } from 'element-plus'
 import { createRouter, createWebHistory } from 'vue-router'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
+    {
+      path: '/',
+      redirect: '/oj/login'
+    },
     {
       path: '/oj/login',
       name: 'login',
@@ -36,6 +42,23 @@ const router = createRouter({
       ]
     }
   ]
+})
+
+router.beforeEach((to, from, next) => {
+  if (getToken()) {
+    if (to.path === '/oj/login') {
+      next({ path: '/oj/layout' })
+    } else {
+      next()
+    }
+  } else {
+    if (to.path !== '/oj/login') {
+      ElMessage.error('请先登录')
+      next({ path: '/oj/login' })
+    } else {
+      next()
+    }
+  }
 })
 
 export default router
