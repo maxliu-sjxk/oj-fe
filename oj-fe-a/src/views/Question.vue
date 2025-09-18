@@ -12,7 +12,10 @@
       <el-form-item>
         <el-button plain @click="onSearch">搜索</el-button>
         <el-button plain @click="reset" type="info">重置</el-button>
-        <el-button plain type="primary" :icon="Plus">添加题目</el-button>
+        <el-button plain 
+         type="primary" 
+         :icon="Plus"
+         @click="onAdd">添加题目</el-button>
       </el-form-item>
   </el-form>
   <el-table height="526px" :data="questionList">
@@ -44,6 +47,10 @@
    v-model:current-page="params.pageNum"
    v-model:page-size="params.pageSize"
   />
+  <!-- 添加题目的抽屉 -->
+  <question-drawer 
+   ref="questionDrawerRef"
+   @success="onSuccess"></question-drawer>
 </template>
 
 <script setup>
@@ -51,16 +58,25 @@
     import Selector from "@/components/QuestionSelector.vue"
     import { reactive, ref } from "vue"
     import { getQuestionListService } from "@/api/question"
-
+    import QuestionDrawer from "@/components/QuestionDrawer.vue"
     const params = reactive({
         difficulty: '',
         title: '',
         pageSize: 10,
         pageNum: 1
     })
+    const questionDrawerRef = ref(null)
+
     const questionList = ref([])
 
     const total = ref(0)
+
+    const onSuccess = () => {
+      params.pageNum = 1
+      getQuestionList()
+    }
+
+    const onAdd = () => questionDrawerRef.value.open()
 
     const getQuestionList = async () => {
         const result = await getQuestionListService(params)
