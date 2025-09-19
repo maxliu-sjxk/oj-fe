@@ -37,7 +37,8 @@
         <div class="editor">
           <quill-editor 
            placeholder="请输入题目内容" 
-           v-model:content="formQuestion.content">
+           v-model:content="formQuestion.content"
+           content-type="html">
           </quill-editor>
         </div>
       </el-form-item>
@@ -50,14 +51,14 @@
       </el-form-item>
       <el-form-item label="默认代码块:">
         <code-editor 
-         ref="addcodeform" 
+         ref="defaultCodeRef" 
          :defaultCode="formQuestion.defaultCode" 
          @update:value="handleEditorContent">
         </code-editor>
       </el-form-item>
       <el-form-item label="main函数:">
         <code-editor 
-         ref="addcodeform" 
+         ref="mainCodeRef" 
          :defaultCode="formQuestion.mainFunc" 
          @update:value="handleEditorMainFunc">
         </code-editor>
@@ -79,19 +80,29 @@
   import { ref, reactive } from 'vue';
   import QuestionSelector from './QuestionSelector.vue';
   import { ElMessage } from 'element-plus';
-  import { addQuestionService } from '@/api/question';
+  import { addQuestionService, editQuestionService, getQuestionDetailService } from '@/api/question';
 
   const visibleDrawer = ref(false)
+
+  const defaultCodeRef  = ref(null)
+
+  const mainCodeRef = ref(null)
 
   //抽屉组件作为子组件时向父组件暴露的方法，父组件通过ref属性获取到子组件实例进而调用方法
   //确保defineExpose向外暴露的内容在其之前声明
 
-  const open = () => {
+  const open = async questionId => {
     visibleDrawer.value = true
     for (const key in formQuestion) {
       if (formQuestion.hasOwnProperty(key)) {
         formQuestion[key] = '';
       }
+    }
+    if (questionId) {
+      const { data } = await getQuestionDetailService(questionId)
+      Object.assign(formQuestion, data)
+      defaultCodeRef.value.setCodeEditorContent(formQuestion.defaultCode)
+      mainCodeRef.value.setCodeEditorContent(formQuestion.mainFunc)
     }
   }
 
@@ -151,10 +162,16 @@
     for (let key in formQuestion) {
       fd.append(key, formQuestion[key])
     }
-    await addQuestionService(fd)
-    // await addQuestionService(formQuestion)
-    ElMessage.success('添加成功')
-    emit('success')
+    if (!formQuestion.questionId) {
+      await addQuestionService(fd)
+      // await addQuestionService(formQuestion)
+      ElMessage.success('添加成功')
+      emit('success')
+    } else {
+      await editQuestionService(fd)
+      ElMessage.success('编辑成功')
+      emit('success')
+    }
     visibleDrawer.value = false 
   }
 

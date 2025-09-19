@@ -32,8 +32,8 @@
     <el-table-column prop="createTime" label="创建时间" width="180px" />
     <el-table-column label="操作" width="100px" fixed="right">
       <template #default="{ row }">
-        <el-button type="text">编辑</el-button>
-        <el-button type="text" class="red">删除</el-button>
+        <el-button type="text" @click="onEdit(row.questionId)">编辑</el-button>
+        <el-button type="text" class="red" @click="onDelete(row.questionId, row.title)">删除</el-button>
       </template>
     </el-table-column>
   </el-table>
@@ -57,8 +57,9 @@
     import { Plus } from "@element-plus/icons-vue"
     import Selector from "@/components/QuestionSelector.vue"
     import { reactive, ref } from "vue"
-    import { getQuestionListService } from "@/api/question"
+    import { deleteQuestionService, getQuestionListService } from "@/api/question"
     import QuestionDrawer from "@/components/QuestionDrawer.vue"
+import { ElMessageBox } from "element-plus"
     const params = reactive({
         difficulty: '',
         title: '',
@@ -71,12 +72,32 @@
 
     const total = ref(0)
 
-    const onSuccess = () => {
-      params.pageNum = 1
+    const onSuccess = service => {
+      if (service === 'add') {
+        params.pageNum = 1
+      }
       getQuestionList()
     }
 
     const onAdd = () => questionDrawerRef.value.open()
+
+    const onEdit = async questionId => questionDrawerRef.value.open(questionId)
+
+    const onDelete = async (questionId, title) => {
+      await ElMessageBox.confirm(
+        '确定要删除题目: ' + title + '吗？',
+        '温馨提示',
+        {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        }
+      )
+      await deleteQuestionService(questionId)
+      ElMessage.success('删除成功')
+      params.pageNum = 1
+      await getQuestionList()
+    }
 
     const getQuestionList = async () => {
         const result = await getQuestionListService(params)

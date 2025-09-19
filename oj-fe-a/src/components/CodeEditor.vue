@@ -30,7 +30,7 @@
             enableBasicAutocompletion: true
         })
         editor.getSession().on('change', () => {
-            //当编辑器内容变化时，触发⾃定义事件并传递编辑器的内容
+            //当编辑器内容变化时，触发自定义事件并传递编辑器的内容
             emit('update:value', editor.getValue());
         });
     })
@@ -41,6 +41,12 @@
             editor.destroy()
             editor = null;
         }
+    })
+
+    const setCodeEditorContent = content => editor.setValue(content)
+
+    defineExpose({
+        setCodeEditorContent
     })
 </script>
 <style lang="scss" scoped>
