@@ -59,7 +59,7 @@
     import { reactive, ref } from "vue"
     import { deleteQuestionService, getQuestionListService } from "@/api/question"
     import QuestionDrawer from "@/components/QuestionDrawer.vue"
-import { ElMessageBox } from "element-plus"
+    import { ElMessageBox } from "element-plus"
     const params = reactive({
         difficulty: '',
         title: '',
@@ -85,7 +85,7 @@ import { ElMessageBox } from "element-plus"
 
     const onDelete = async (questionId, title) => {
       await ElMessageBox.confirm(
-        '确定要删除题目: ' + title + '吗？',
+        `确定要删除题目: ${title} 吗？`,
         '温馨提示',
         {
           confirmButtonText: '确定',
