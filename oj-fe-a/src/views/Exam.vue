@@ -64,6 +64,7 @@
     import { Plus } from '@element-plus/icons-vue'
     import { getExamListService } from '@/api/exam'
     import { reactive, ref } from 'vue'
+import router from '@/router'
 
     const isNotStartExam = exam => {
         const now = new Date()
@@ -121,4 +122,6 @@
       params.pageNum = newPageNum
       getExamList()
     }
+
+    const onAddExam = () => router.push('/oj/layout/updateExam?type=add')
 </script>

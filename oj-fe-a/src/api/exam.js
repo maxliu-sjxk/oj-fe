@@ -6,3 +6,18 @@ export const getExamListService = params =>
         method: 'get',
         params
     })
+
+export const addExamService = params => 
+    service({
+        url: '/exam/add',
+        method: 'post',
+        data: params
+    })
+
+
+export const addExamQuestionService = params => 
+    service({
+        url: '/exam/question/add',
+        method: 'post',
+        data: params
+    })
