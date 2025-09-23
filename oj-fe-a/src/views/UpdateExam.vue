@@ -14,7 +14,10 @@
             <div class="group-item">
               <div class="item-label required">竞赛名称</div>
               <div>
-                <el-input v-model="formExam.title" style="width:420px" placeholder="请填写竞赛名称"></el-input>
+                <el-input 
+                 v-model="formExam.title" 
+                 style="width:420px" 
+                 placeholder="请填写竞赛名称"></el-input>
               </div>
             </div>
           </div>
@@ -22,14 +25,23 @@
             <div class="group-item">
               <div class="item-label required">竞赛周期</div>
               <div>
-                <el-date-picker v-model="formExam.examDate" :disabledDate="disabledDate" type="datetimerange"
-                  start-placeholder="竞赛开始时间" end-placeholder="竞赛结束时间" value-format="YYYY-MM-DD HH:mm:ss" />
+                <el-date-picker 
+                 v-model="formExam.examDate" 
+                 :disabledDate="disabledDate" 
+                 type="datetimerange"
+                 start-placeholder="竞赛开始时间" 
+                 end-placeholder="竞赛结束时间" 
+                 value-format="YYYY-MM-DD HH:mm:ss" />
               </div>
             </div>
           </div>
           <div class="group-box">
             <div class="group-item">
-              <el-button class="exam-base-info-button" type="primary" plain @click="saveBaseInfo">保存</el-button>
+              <el-button 
+               class="exam-base-info-button" 
+               type="primary" 
+               plain 
+               @click="saveBaseInfo">保 存</el-button>
             </div>
           </div>
         </div>
@@ -112,7 +124,7 @@
 </template>
 <script setup>
     import Selector from "@/components/QuestionSelector.vue"
-    import { addExamQuestionService, addExamService } from '@/api/exam';
+    import { addExamQuestionService, addExamService, getExamDetailService } from '@/api/exam';
     import router from '@/router';
     import { ElMessage } from 'element-plus';
     import { reactive, ref } from 'vue';
@@ -131,12 +143,13 @@
         examId: '',
         title: '',
         examDate: []
+        // examQuestionList: []
     })
 
     //题目列表 -> 总条数
     const total = ref(0)
 
-    //题目列表 -> 列表信息
+    //添加题目的列表 -> 列表信息
     const questionList = ref([])
 
     //获取题目列表的请求参数
@@ -149,6 +162,22 @@
 
     //被选中的题目的id
     const questionIdSet = ref([])
+
+    const getExamDetail = async () => {
+      // if (type === 'edit') {
+        const examId = useRoute().query.examId
+        if (examId) {
+          formExam.examId = examId
+          const examDetail = await getExamDetailService(examId)
+          //将所有可枚举属性的值从一个或多个源对象复制到目标对象。它会修改目标对象并返回该对象。
+          //也就是说，即使forExam中不存在examQuestionList字段，assign方法也会因为examDetail.data中存在
+          //该字段而为formExam添加。
+          Object.assign(formExam, examDetail.data)
+          formExam.examDate = [examDetail.data.startTime, examDetail.data.endTime]
+        }
+      // }
+    }
+    getExamDetail()
 
 
     // /exam/add 保存基本信息

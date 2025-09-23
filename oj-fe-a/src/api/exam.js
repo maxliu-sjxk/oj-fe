@@ -21,3 +21,10 @@ export const addExamQuestionService = params =>
         method: 'post',
         data: params
     })
+
+export const getExamDetailService = examId => 
+    service({
+        url: '/exam/detail',
+        method: 'get',
+        params: { examId }
+    })
