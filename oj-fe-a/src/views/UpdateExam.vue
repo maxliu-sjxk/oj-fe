@@ -124,7 +124,7 @@
 </template>
 <script setup>
     import Selector from "@/components/QuestionSelector.vue"
-    import { addExamQuestionService, addExamService, getExamDetailService } from '@/api/exam';
+    import { addExamQuestionService, addExamService, deleteExamQuestionService, editExamService, getExamDetailService } from '@/api/exam';
     import router from '@/router';
     import { ElMessage } from 'element-plus';
     import { reactive, ref } from 'vue';
@@ -163,24 +163,51 @@
     //被选中的题目的id
     const questionIdSet = ref([])
 
+
+
+    const deleteExamQuestion = async (examId, questionId) => {
+      await deleteExamQuestionService(examId, questionId)
+      getExamDetailById(examId)
+      ElMessage.success('竞赛题目删除成功')
+    }
+
+    const getExamDetailById = async examId => {
+        const examDetail = await getExamDetailService(examId)
+        //将所有可枚举属性的值从一个或多个源对象复制到目标对象。它会修改目标对象并返回该对象。
+        //也就是说，即使forExam中不存在examQuestionList字段，assign方法也会因为examDetail.data中存在
+        //该字段而为formExam添加。
+        // console.log("assign前", formExam)
+
+        //当某一竞赛没有题目时，后端详情接口将不会返回examQuestionList的字段，造成在这种情况下
+        //assign方法前后formExam.examQuestionList的值不变，因此在赋值前将formExam.examQuestionList
+        //手动置为空：
+        //1. 当竞赛中不包含题目，详情接口不返回题目列表字段，但由于提前置空，因此实际视图也是无数据的
+        //2. 当竞赛中包含题目，详情接口会返回题目列表字段，即使提前置空，后续assign也可以分配正确的数据
+        formExam.examQuestionList = []
+
+        Object.assign(formExam, examDetail.data)
+        // formExam.title = examDetail.data.title
+        // formExam.examQuestionList = examDetail.data.examQuestionList
+        //TODO 检查是否额外添加了startTime和endTime并与examDate重复，此时的examDate应该为空
+        // console.log("assign后，赋值前", formExam)
+        formExam.examDate = [examDetail.data.startTime, examDetail.data.endTime]
+        //TODO 此处将examDate进行赋值，但是前面已经添加了startTime和endTime，这就重复了
+        //考虑是否放弃Object.assign的赋值方式，改为手动赋值，确保不额外添加startTime和endTime
+        // console.log("赋值后", formExam)
+    }
+
     const getExamDetail = async () => {
-      // if (type === 'edit') {
-        const examId = useRoute().query.examId
-        if (examId) {
-          formExam.examId = examId
-          const examDetail = await getExamDetailService(examId)
-          //将所有可枚举属性的值从一个或多个源对象复制到目标对象。它会修改目标对象并返回该对象。
-          //也就是说，即使forExam中不存在examQuestionList字段，assign方法也会因为examDetail.data中存在
-          //该字段而为formExam添加。
-          Object.assign(formExam, examDetail.data)
-          formExam.examDate = [examDetail.data.startTime, examDetail.data.endTime]
-        }
-      // }
+      const examId = useRoute().query.examId
+      if (examId) {
+        formExam.examId = examId
+        getExamDetailById(examId)
+      }
     }
     getExamDetail()
 
 
-    // /exam/add 保存基本信息
+    // /exam/add 保存基本信息 
+    // /exam/edit 编辑基本信息
     const saveBaseInfo = async () => {
         if (!formExam.title) {
             return ElMessage.error('请填写竞赛名称')
@@ -189,6 +216,7 @@
             return ElMessage.error('请填写竞赛起始时间')
         }
         const fd = new FormData()
+        // console.log(formExam)
         for (let key in formExam) {
             if (key === 'examDate') {
                 fd.append('startTime', formExam.examDate[0]);
@@ -197,8 +225,15 @@
                 fd.append(key, formExam[key])
             }
         }
-        const addRes = await addExamService(fd)
-        formExam.examId = addRes.data
+        // fd.forEach((value, key) => console.log(key, value))
+        //以编辑打开，会传递examId并由getExamDetail方法赋值给formExam，
+        //以此区分保存按钮触发后请求的是add还是edit
+        if (formExam.examId) {
+          await editExamService(fd)
+        } else {
+          const addRes = await addExamService(fd)
+          formExam.examId = addRes.data
+        }
         ElMessage.success('竞赛基本信息保存成功')
     }
 
@@ -267,10 +302,10 @@
             questionIdSet: questionIdSet.value
         })
         await addExamQuestionService(examQ)
+        getExamDetailById(examQ.examId)
         dialogVisible.value = false
         ElMessage.success('竞赛题目添加成功')
     }
-
 
 </script>
 

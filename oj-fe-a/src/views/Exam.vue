@@ -67,9 +67,10 @@
 
 <script setup>
     import { Plus } from '@element-plus/icons-vue'
-    import { getExamListService } from '@/api/exam'
+    import { deleteExamService, getExamListService } from '@/api/exam'
     import { reactive, ref } from 'vue'
     import router from '@/router'
+import { ElMessage } from 'element-plus'
 
     const isNotStartExam = exam => {
         const now = new Date()
@@ -125,6 +126,13 @@
 
     const handleCurrentChange = newPageNum => {
       params.pageNum = newPageNum
+      getExamList()
+    }
+
+    const onDelete = async examId => {
+      await deleteExamService(examId)
+      ElMessage.success('竞赛删除成功')
+      params.pageNum = 1
       getExamList()
     }
 

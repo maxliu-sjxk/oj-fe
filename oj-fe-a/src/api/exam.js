@@ -28,3 +28,27 @@ export const getExamDetailService = examId =>
         method: 'get',
         params: { examId }
     })
+
+
+export const editExamService = params => 
+    service({
+        url: '/exam/edit',
+        method: 'put',
+        data: params
+    })
+
+
+export const deleteExamQuestionService = (examId, questionId) => 
+    service({
+        url: '/exam/question/delete',
+        method: 'delete',
+        params: { examId, questionId }
+    })
+
+
+export const deleteExamService = examId => 
+    service({
+        url: '/exam/delete',
+        method: 'delete',
+        params: { examId }
+    })
