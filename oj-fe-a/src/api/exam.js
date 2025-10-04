@@ -52,3 +52,19 @@ export const deleteExamService = examId =>
         method: 'delete',
         params: { examId }
     })
+
+
+export const publishExamService = examId =>
+    service({
+        url: '/exam/publish',
+        method: 'put',
+        params: { examId }
+    }) 
+
+
+export const cancelPublishExamService = examId =>
+    service({
+        url: '/exam/cancelPublish',
+        method: 'put',
+        params: { examId }
+    }) 

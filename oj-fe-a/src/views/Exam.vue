@@ -67,7 +67,7 @@
 
 <script setup>
     import { Plus } from '@element-plus/icons-vue'
-    import { deleteExamService, getExamListService } from '@/api/exam'
+    import { cancelPublishExamService, deleteExamService, getExamListService, publishExamService } from '@/api/exam'
     import { reactive, ref } from 'vue'
     import router from '@/router'
 import { ElMessage } from 'element-plus'
@@ -139,4 +139,14 @@ import { ElMessage } from 'element-plus'
     const onAddExam = () => router.push('/oj/layout/updateExam?type=add')
 
     const onEdit = examId => router.push(`/oj/layout/updateExam?type=edit&examId=${examId}`)
+
+    const publishExam = async examId => {
+      await publishExamService(examId)
+      getExamList()
+    }
+
+    const cancelPublishExam = async examId => {
+      await cancelPublishExamService(examId)
+      getExamList()
+    }
 </script>

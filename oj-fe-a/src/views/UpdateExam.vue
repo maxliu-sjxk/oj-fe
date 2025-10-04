@@ -116,7 +116,7 @@
 
       <!-- 提交任务区域 -->
       <div class="submit-box absolute">
-        <el-button type="info" plain @click="goBack">取消</el-button>
+        <el-button type="info" plain @click="goBack">暂不发布</el-button>
         <el-button type="primary" plain @click="publishExam">发布竞赛</el-button>
       </div>
     </div>
@@ -124,7 +124,7 @@
 </template>
 <script setup>
     import Selector from "@/components/QuestionSelector.vue"
-    import { addExamQuestionService, addExamService, deleteExamQuestionService, editExamService, getExamDetailService } from '@/api/exam';
+    import { addExamQuestionService, addExamService, deleteExamQuestionService, editExamService, getExamDetailService, publishExamService } from '@/api/exam';
     import router from '@/router';
     import { ElMessage } from 'element-plus';
     import { reactive, ref } from 'vue';
@@ -305,6 +305,16 @@
         getExamDetailById(examQ.examId)
         dialogVisible.value = false
         ElMessage.success('竞赛题目添加成功')
+    }
+
+    const publishExam = async () => {
+      if (formExam.examId === null || formExam.examId === '') {
+        return ElMessage.error("请先保存竞赛基本信息")
+      }
+      await publishExamService(formExam.examId)
+      ElMessage.success('发布成功')
+      // goBack()
+      router.push('/oj/layout/exam')
     }
 
 </script>
