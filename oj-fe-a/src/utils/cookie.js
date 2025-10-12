@@ -1,5 +1,5 @@
 import Cookie from 'js-cookie'
-const TokenKey = "Admin-Oj-b-Token"
+const TokenKey = "Admin-Oj-a-Token"
 
 export const getToken = () => Cookie.get(TokenKey)
 
