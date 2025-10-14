@@ -14,3 +14,17 @@ export const codeLoginService = params =>
         method: 'post',
         data: params
     })
+
+
+export const logoutService = () => 
+    service({
+        url: '/user/logout',
+        method: 'delete'
+    })
+
+
+export const getUserInfoService = () =>
+    service({
+        url: '/user/info',
+        method: 'get'
+    })

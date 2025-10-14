@@ -31,7 +31,7 @@ service.interceptors.response.use(
         if (code === 3001) {
             ElMessage.error(msg)
             removeToken()
-            router.push('/c-oj/login')
+            // router.push('/c-oj/login')
             return Promise.reject(new Error(msg))
         }
         if (code != 1000) {

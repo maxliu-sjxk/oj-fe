@@ -45,6 +45,7 @@
     import { setToken } from '@/utils/cookie'
     import { sendCodeService, codeLoginService } from '@/api/user'
     import router from '@/router'
+    import { ElMessage } from 'element-plus'
 
     // 验证码登录表单
     let mobileForm = reactive({
@@ -80,6 +81,7 @@
     const loginFun = async () => {
         const loginRef = await codeLoginService(mobileForm)
         setToken(loginRef.data)
+        ElMessage.success('登录成功')
         router.push('/c-oj/home')
     }
 </script>
