@@ -10,7 +10,23 @@ const router = createRouter({
     {
       path: '/c-oj/home',
       name: 'home',
-      component: () => import('@/views/Home.vue')
+      component: () => import('@/views/Home.vue'),
+      children: [
+        {
+          path: '/',
+          redirect: '/c-oj/home/question'
+        },
+        {
+          path: 'question',
+          name: 'question',
+          component: () => import('@/views/Question.vue')
+        },
+        {
+          path: 'exam',
+          name: 'exam',
+          component: () => import('@/views/Exam.vue')
+        }
+      ]
     },
     {
       path: '/c-oj/login',

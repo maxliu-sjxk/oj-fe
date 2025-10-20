@@ -20,7 +20,7 @@
     <el-main class="layout-bottom-box">
       <div class="left">
         <el-aside width="200px" class="el-aside">
-          <el-menu class="el-menu" router>
+          <el-menu class="el-menu" router :default-active="defaultActive">
             <el-menu-item index="/oj/layout/cuser">
               <el-icon>
                 <Management />
@@ -61,11 +61,12 @@
     SwitchButton
     } from '@element-plus/icons-vue'
   import { ElMessage } from 'element-plus'; 
-  import { reactive } from 'vue';
+  import { reactive, ref } from 'vue';
 
     const loginUser = reactive({
       nickName: ''
     })
+    const defaultActive = ref('/oj/layout/cuser')
 
     const getUserInfo = async () => {
       const userInfo = await getUserInfoService()

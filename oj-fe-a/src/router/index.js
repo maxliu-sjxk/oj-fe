@@ -19,6 +19,10 @@ const router = createRouter({
       name: 'layout',
       component: () => import('@/views/Layout.vue'),
       children: [
+        // {
+        //   path: '/',
+        //   redirect: '/oj/layout/cuser'
+        // },
         {
           path: 'cuser',
           name: 'cuser',
@@ -47,7 +51,7 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
   if (getToken()) {
     if (to.path === '/oj/login') {
-      next({ path: '/oj/layout' })
+      next({ path: '/oj/layout/cuser' })
     } else {
       next()
     }

@@ -2,13 +2,14 @@
   <div class="oj-main-layout">
     <div class="oj-main-layout-header">
       <div class="oj-main-layout-nav">
-        <Navbar></Navbar>
+        <Navbar></Navbar> 
       </div>
     </div>
     <div>
       <img src="@/assets/images/log-banner.png" class="banner-img">
     </div>
   </div>
+  <router-view />
 </template>
 
 <script setup>
