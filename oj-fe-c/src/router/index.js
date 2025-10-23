@@ -5,17 +5,13 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      redirect: '/c-oj/home'
+      redirect: '/c-oj/home/question'
     },
     {
       path: '/c-oj/home',
       name: 'home',
       component: () => import('@/views/Home.vue'),
       children: [
-        {
-          path: '/',
-          redirect: '/c-oj/home/question'
-        },
         {
           path: 'question',
           name: 'question',

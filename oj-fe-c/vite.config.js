@@ -9,7 +9,7 @@ import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 
 // https://vite.dev/config/
 export default defineConfig({
-    plugins: [
+  plugins: [
       vue(),
       vueDevTools(),
       AutoImport({
@@ -25,6 +25,7 @@ export default defineConfig({
     },
   },
   server: {
+    port: 5174,
     proxy: {
       "/dev-api": {
         target: 'http://127.0.0.1:19090/friend',

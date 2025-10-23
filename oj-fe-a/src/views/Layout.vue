@@ -61,37 +61,47 @@
     SwitchButton
     } from '@element-plus/icons-vue'
   import { ElMessage } from 'element-plus'; 
-  import { reactive, ref } from 'vue';
+  import { reactive, ref, onMounted  } from 'vue';
+  import { useRoute } from 'vue-router'
 
-    const loginUser = reactive({
-      nickName: ''
-    })
-    const defaultActive = ref('/oj/layout/cuser')
+  const route = useRoute();
+  const defaultActive = ref(route.path);  
 
-    const getUserInfo = async () => {
-      const userInfo = await getUserInfoService()
-      loginUser.nickName = userInfo.data.nickName 
-    }
+  onMounted(() => {
+    // 组件挂载时，确保 defaultActive 是当前路由路径
+    console.log(route.path)
+    defaultActive.value = route.path;
+  })
 
-    const logoutFun = async () => {
-      //弹框
-      await ElMessageBox.confirm(
-        '确定要退出登录吗?',
-        '温馨提示',
-        {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning',
-        }
-      )
-      //用户点击确认后的后续逻辑
-      await logoutService()
-      removeToken()
-      ElMessage.success('退出成功')
-      router.push('/oj/login')
-    }
 
-    getUserInfo()
+  const loginUser = reactive({
+    nickName: ''
+  })
+
+  const getUserInfo = async () => {
+    const userInfo = await getUserInfoService()
+    loginUser.nickName = userInfo.data.nickName 
+  }
+
+  const logoutFun = async () => {
+    //弹框
+    await ElMessageBox.confirm(
+      '确定要退出登录吗?',
+      '温馨提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+    )
+    //用户点击确认后的后续逻辑
+    await logoutService()
+    removeToken()
+    ElMessage.success('退出成功')
+    router.push('/oj/login')
+  }
+
+  getUserInfo()
 
 </script>
 
