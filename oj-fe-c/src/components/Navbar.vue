@@ -96,6 +96,8 @@ import { reactive, ref } from 'vue';
         router.push('/c-oj/login')
     }
 
+    const goMyExam = () => router.push('/c-oj/home/user/exam')
+
 </script>
 
 <style lang="scss" scoped>

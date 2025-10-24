@@ -7,3 +7,19 @@ export const getExamListService = params =>
         method: 'get',
         params
     })
+
+
+export const enterExamService = examId =>
+    service({
+        url: '/user/exam/enter',
+        method: 'post',
+        data: { examId }
+    })
+
+
+export const getMyExamListService = params => 
+    service({
+        url: '/user/exam/list',
+        method: 'get',
+        params
+    })

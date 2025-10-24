@@ -31,7 +31,7 @@
                 <span>开赛时间：{{ exam.startTime }}</span>
                 <span>结束时间：{{ exam.endTime }}</span>
               </div>
-              <!-- <div class="exam-button-container">
+              <div class="exam-button-container">
                 <span class="exam-hash-entry" v-if="isOngoingAndUnregisteredCompetition(exam)">已开赛</span>
                 <span class="exam-hash-entry" v-if="isEntryAndNotStart(exam)">已报名</span>
                 <div v-if="isHistoryExam(exam)">
@@ -44,7 +44,7 @@
                   @click="goExam(exam)">开始答题</el-button>
                 <el-button class="exam-enter-button" type="primary" plain v-if="isCanEntry(exam)"
                   @click="enterExam(exam.examId)">报名参赛</el-button>
-              </div> -->
+              </div>
             </div>
           </div>
         </div>
@@ -61,6 +61,10 @@
 <script setup>
   import { reactive, ref } from 'vue'
   import { getExamListService } from '@/api/exam'
+  import { ElMessage } from 'element-plus'
+  import { enterExamService } from '@/api/exam'
+  import { getToken } from '@/utils/cookie'
+  import { getUserInfoService } from '@/api/user'
 
   
   const examList = ref([])
@@ -111,6 +115,62 @@
   }
 
   const handleCurrentChange = newPage => getExamList()
+
+  const isOngoingAndUnregisteredCompetition = exam => {
+    const now = new Date()
+    return new Date(exam.startTime) < now && new Date(exam.endTime) > now && !exam.enter
+  }
+  
+  const isEntryAndNotStart = exam => {
+    const now = new Date()
+    return new Date(exam.startTime) > now && exam.enter
+  }
+
+  const isHistoryExam = exam => {
+    const now = new Date()
+    return new Date(exam.endTime) < now
+  }
+
+  const isStartExam = exam => {
+    const now = new Date()
+    return new Date(exam.startTime) < now && new Date(exam.endTime) > now && exam.enter
+  }
+
+  const isCanEntry = exam => {
+    const now = new Date()
+    return new Date(exam.startTime) > now && !exam.enter
+  }
+
+  const isLogin = ref(false)
+
+  const checkLogin = async () => { 
+    if (getToken()) {
+        await getUserInfoService()
+        isLogin.value = true
+    }
+  }
+
+  const enterExam = async examId => {
+    //判断用户是否登录
+    await checkLogin()
+    if (!isLogin.value) {
+      ElMessage.error("登录后才能报名，请先登录")
+      return
+    }
+
+    await ElMessageBox.confirm(
+      '确定要报名吗，报名后将无法取消?',
+      '温馨提示',
+      {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'primary',
+      }
+    )
+    await enterExamService(examId)
+    getExamList()
+    ElMessage.success("报名成功，请按时参加竞赛")
+  }
 
   
 </script>
