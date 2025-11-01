@@ -29,6 +29,12 @@ const router = createRouter({
           name: 'userExam',
           component: () => import('@/views/UserExam.vue'),
           meta: { showBanner: false }
+        },
+        {
+          path: 'user/detail',
+          name: 'userDetail',
+          component: () => import('@/views/UserDetail.vue'),
+          meta: { showBanner: false }
         }
       ]
     },

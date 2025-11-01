@@ -30,3 +30,18 @@ export const getUserInfoService = () =>
     })
 
 
+export const getUserDetailService = () => 
+    service({
+        url: '/user/detail',
+        method: 'get'
+    })
+
+
+export const editUserService = params => 
+    service({
+        url: '/user/edit',
+        method: 'put',
+        data: params
+    })
+
+
