@@ -115,7 +115,7 @@
 </template>
 
 <script setup>
-    import { getUserDetailService, editUserService } from '@/api/user'
+    import { getUserDetailService, editUserService, updateHeadImageService } from '@/api/user'
     import { getToken } from '@/utils/cookie'
 
     import router from '@/router'
@@ -128,6 +128,7 @@
     const getUserDetail = async() => {
         const userRef = await getUserDetailService()
         currentState.value = "normal"
+        console.log(userRef.data)
         Object.assign(userDetailForm, userRef.data)
     }
     getUserDetail()
@@ -144,25 +145,32 @@
     }
 
 
-    // //http://127.0.0.1:19090/friend/file/upload
-    // const uploadUrl = ref("/dev-api/file/upload")
+    //http://127.0.0.1:19090/friend/file/upload
+    const uploadUrl = ref("/dev-api/file/upload")
 
-    // const headers = ref({
-    // Authorization: "Bearer " + getToken(),
-    // })
+    const headers = reactive({
+      Authorization: "Bearer " + getToken(),
+    })
 
-    // async function handleUploadSuccess(res) {
-    // if (res.code !== 1000) {
-    //     ElMessage.error(res.msg)
-    // } else {
-    //     const userUpdateDTO = reactive({
-    //     headImage : res.data.name
-    //     })
-    //     await updateHeadImageService(userUpdateDTO)
-    //     getUserDetail()
-    //     ElMessage.success("头像上传成功")
-    // }
-    // }
+    //方法参数res表示el-upload组件调用action的url返回的值：R<OSSResult>
+    // 其中OSSResult中的name属性为上传成功后的文件名
+    const handleUploadSuccess = async res => {
+      if (res.code !== 1000) {
+          ElMessage.error(res.msg)
+      } else {
+          const userUpdateDTO = reactive({
+            headImage: res.data.name
+          })
+          await updateHeadImageService(userUpdateDTO)
+          getUserDetail()
+          ElMessage.success("头像上传成功")
+      }
+    }
+
+
+    const handleUploadError = async () => {
+      ElMessage.error("上传失败")
+    }
 </script>
 
 <style lang="scss" scoped>

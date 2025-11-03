@@ -68,6 +68,7 @@ import { reactive, ref } from 'vue';
             //   userInfo.headImage = '@/assets/images/headimage.jpg'
             // }
             // Object.assign(userInfo, userInfoRes.data)
+            console.log(data)
             userInfo.nickName = data.nickName === null ? '默认昵称' : data.nickName
             userInfo.headImage = data.headImage === null ? '/src/assets/images/headimage.jpg' : data.headImage
             console.log(userInfo)

@@ -44,4 +44,11 @@ export const editUserService = params =>
         data: params
     })
 
+export const updateHeadImageService = params => 
+    service({
+        url: '/user/head-image/update',
+        method: 'put',
+        data: params
+    })
+
 
