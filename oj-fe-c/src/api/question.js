@@ -6,3 +6,27 @@ export const getQuestionListService = params =>
         method: 'get',
         params
     })
+
+
+export const getQuestionDetailService = questionId => 
+    service({
+        url: '/question/detail',
+        method: 'get',
+        params: { questionId } 
+    })
+
+
+export const preQuestionService = questionId => 
+    service({
+        url: '/question/preQuestion',
+        method: 'get',
+        params: { questionId }
+    })
+
+
+export const nextQuestionService = questionId => 
+    service({
+        url: '/question/nextQuestion',
+        method: 'get',
+        params: { questionId }
+    })

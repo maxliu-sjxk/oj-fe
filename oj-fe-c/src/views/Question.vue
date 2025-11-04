@@ -123,6 +123,8 @@
     }
 
     const handleCurrentChange = newPage => getQuestionList()
+
+    const goQuestTest = questionId => router.push(`/c-oj/answer?questionId=${questionId}`)
 </script>
 
 <style lang="scss" scoped>
