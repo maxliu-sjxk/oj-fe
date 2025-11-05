@@ -3,9 +3,13 @@
     <div class="box_1 flex-row">
       <div class="group_1 ">
         <img class="label_4" src="@/assets/ide/liebiao.png" />
-        <span>{{ examTitle ? examTitle : 精选题库 }}</span>
-        <el-countdown v-if="examEndTime && new Date() < new Date(examEndTime)" class="exam-time-countdown"
-          @finish="handleCountdownFinish" title="距离竞赛结束还有:" :value="new Date(examEndTime)" />
+        <span>{{ examTitle ? examTitle : '精选题库' }}</span>
+        <el-countdown v-if="examEndTime && new Date() < new Date(examEndTime)" 
+          class="exam-time-countdown"
+          @change="handleCountdownChange"
+          @finish="handleCountdownFinish" 
+          title="距离竞赛结束还有:" 
+          :value="new Date(examEndTime)" />
       </div>
       <div class="group_2">
         <el-button type="primary" plain @click="submitQuestion">提交代码</el-button>
@@ -108,7 +112,9 @@
     import codeEditor from "@/components/CodeEditor.vue"
     import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
     import { useRoute } from "vue-router"
-    import { getQuestionDetailService, preQuestionService, nextQuestionService } from "@/api/question"
+    import { getQuestionDetailService, preQuestionService, 
+      nextQuestionService } from "@/api/question"
+    import { examPreQuestionService, getExamFirstQuestionService, examNextQuestionService } from "@/api/exam"
     import router from "@/router"
     import { ElMessage } from "element-plus"
 
@@ -118,9 +124,10 @@
     const defaultCodeRef = ref(null)
 
     let questionId = useRoute().query.questionId
-    // let examId = useRoute().query.examId
-    // let examTitle = useRoute().query.examTitle
-    // let examEndTime = useRoute().query.examEndTime
+    let examId = useRoute().query.examId
+    let examTitle = useRoute().query.examTitle
+    let examEndTime = useRoute().query.examEndTime
+    console.log(examTitle)
 
     // console.log('examTitle: ', examTitle)
 
@@ -136,24 +143,64 @@
     // }
 
     const getQuestionDetail = async () => {
-        const { data } = await getQuestionDetailService(questionId)
-        Object.assign(questionDetail, data)
-        defaultCodeRef.value.setAceCode(data.defaultCode)
+      //如果只有examId，当进入竞赛答题时会发生：切换题目时，由于examId存在，则一直会进入if，导致questionId持续保持第一题
+      //&& (questionId == null || questionId == '') 确保只有首次进入竞赛答题页面才调用
+      //一旦切换题目，questionId会改变，因此不会再进入if
+      if (examId && (questionId == null || questionId == '')) {
+        const { data } = await getExamFirstQuestionService(examId)
+        questionId = data
+      }
+      const { data } = await getQuestionDetailService(questionId)
+      Object.assign(questionDetail, data)
+      defaultCodeRef.value.setAceCode(data.defaultCode)
     }
     getQuestionDetail()
 
 
     const preQuestion = async () => {
-      const { data } = await preQuestionService(questionId)
-      questionId = data
+      if (examId) {
+        const { data } = await examPreQuestionService(examId, questionId)
+        questionId = data
+      } else {
+        const { data } = await preQuestionService(questionId)
+        questionId = data
+      }
       getQuestionDetail()
     }
 
 
     const nextQuestion = async () => {
-      const { data } = await nextQuestionService(questionId)
-      questionId = data
+      if (examId) {
+        const { data } = await examNextQuestionService(examId, questionId)
+        questionId = data
+      } else {
+        const { data } = await nextQuestionService(questionId)
+        questionId = data
+      }
       getQuestionDetail()
+    }
+
+    // 标记是否已触发5分钟提示（防止重复）
+    const hasTriggered = ref(false);
+
+    // 监听倒计时变化（核心逻辑）
+    const handleCountdownChange = remainingTime => {
+      // 若已触发过提示，直接返回
+      if (hasTriggered.value) return;
+
+      // 剩余时间（毫秒）转换为秒数（取整，避免毫秒级误差）
+      const remainingSeconds = Math.floor(remainingTime / 1000);
+
+      // 当剩余时间等于5分钟（300秒）时触发提示
+      if (remainingSeconds === 300) {
+        ElMessage.warning('距离竞赛结束还剩5分钟，请掌握好做题时间并及时提交代码！');
+        hasTriggered.value = true; // 标记为已触发
+      }
+    }
+
+    const handleCountdownFinish = () => {
+      ElMessage.info('竞赛已结束，感谢您的参与')
+      router.push('/c-oj/home/exam')
     }
 
 
@@ -183,10 +230,7 @@
     // getQuestionDetail()
     // }
 
-    // function handleCountdownFinish() {
-    // ElMessage.info('竞赛已经结束了哦')
-    // router.push('/c-oj/home/exam')
-    // }
+  
 
     // const submitDTO = reactive({
     // examId:'',

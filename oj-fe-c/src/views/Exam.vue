@@ -65,6 +65,7 @@
   import { enterExamService } from '@/api/exam'
   import { getToken } from '@/utils/cookie'
   import { getUserInfoService } from '@/api/user'
+import router from '@/router'
 
   
   const examList = ref([])
@@ -170,6 +171,10 @@
     await enterExamService(examId)
     getExamList()
     ElMessage.success("报名成功，请按时参加竞赛")
+  }
+
+  const goExam = exam => {
+    router.push(`/c-oj/answer?examId=${exam.examId}&examTitle=${exam.title}&examEndTime=${exam.endTime}`)
   }
 
   
