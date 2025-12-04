@@ -52,3 +52,11 @@ export const updateHeadImageService = params =>
     })
 
 
+export const userSubmitService = params => 
+    service({
+        url: '/user/question/rabbit/submit',
+        method: 'post',
+        data: params
+    })
+
+

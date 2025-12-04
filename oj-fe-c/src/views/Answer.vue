@@ -67,8 +67,8 @@
             <img class="code-result-image" src="@/assets/ide/codeResult.png" />
             <span class="code-result-content">执行结果</span>
           </div>
-          
-          <!-- <div class="group_15 flex-row">
+        
+          <div class="group_15 flex-row">
             <div class="section_1 flex-row">
               <div class="section_3 flex-col">
                 <div class="text-wrapper_2 flex-row justify-between">
@@ -87,11 +87,8 @@
                 </el-table>
               </div>
             </div>
-          </div> -->
-
-
-
-          <div class="group_15 flex-row">
+          </div>
+          <!-- <div class="group_15 flex-row">
             <div class="section_1 flex-row">
               <div class="section_3 flex-col">
                 <div class="text-wrapper_2 flex-row justify-between">
@@ -99,8 +96,7 @@
                 </div>
               </div>
             </div>
-          </div>
-          
+          </div> -->
         </div>
       </div>
     </div>
@@ -113,10 +109,11 @@
     import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
     import { useRoute } from "vue-router"
     import { getQuestionDetailService, preQuestionService, 
-      nextQuestionService } from "@/api/question"
+      nextQuestionService, getQuestionResultService } from "@/api/question"
     import { examPreQuestionService, getExamFirstQuestionService, examNextQuestionService } from "@/api/exam"
     import router from "@/router"
     import { ElMessage } from "element-plus"
+    import { userSubmitService } from "@/api/user"
 
     const goBack = () => router.go(-1)
 
@@ -203,85 +200,55 @@
       router.push('/c-oj/home/exam')
     }
 
+    const submitDTO = reactive({
+      examId: '',
+      questionId: '',
+      programType: 0,
+      userCode: ''
+    })
+
+    const handleEditorContent = content => submitDTO.userCode = content
+    
+    const userQuestionResultVO = ref({
+      pass: 2,  //默认值为2，未提交代码
+      exeMessage: '',
+      userExeResultList: [],
+    })
+
+    const pollingInterval = ref(null);
+    let currentTime;
+
+    const startPolling = () => {
+      stopPolling(); // 停止之前的轮询
+      pollingInterval.value = setInterval(() => {
+        getQuestionResult();
+      }, 2000); // 每隔2秒请求一次
+    };
+    
+    const stopPolling = () => {
+      if (pollingInterval.value) {
+        clearInterval(pollingInterval.value);
+        pollingInterval.value = null;
+      }
+    };
 
 
-
-    // async function preQuestion() {
-    // if (examId) {
-    //     //竞赛中上一题的逻辑  需要提供一个竞赛中获取上一题的接口
-    //     const res = await examPreQuestionService(examId, questionId)
-    //     questionId = res.data
-    // } else {
-    //     const res = await preQuestionService(questionId)
-    //     questionId = res.data
-    // }
-    // getQuestionDetail()
-    // }
-
-    // async function nextQuestion() {
-    // if (examId) {
-    //     //竞赛中下一题的逻辑 需要提供一个竞赛中获取下一题的接口
-    //     const res = await examNextQuestionService(examId, questionId)
-    //     questionId = res.data
-    // } else {
-    //     const res = await nextQuestionService(questionId)
-    //     questionId = res.data
-    // }
-    // getQuestionDetail()
-    // }
-
+    const submitQuestion = async () => {
+      submitDTO.examId = examId
+      submitDTO.questionId = questionId
+      await userSubmitService(submitDTO)
+      currentTime = new Date().toLocaleString();
+      userQuestionResultVO.value.pass = 3
+      startPolling() 
+    }
   
-
-    // const submitDTO = reactive({
-    // examId:'',
-    // questionId:'',
-    // programType: 0,
-    // userCode: ''
-    // })
-
-    // function handleEditorContent(content) {
-    // submitDTO.userCode = content
-    // }
-
-    // const userQuestionResultVO = ref({
-    // pass: 2,  //默认值为2，未提交代码
-    // exeMessage: '',
-    // userExeResultList: [],
-    // })
-
-    // const pollingInterval = ref(null);
-    // let currentTime
-
-    // function startPolling() {
-    // stopPolling(); // 停止之前的轮询
-    // pollingInterval.value = setInterval(() => {
-    //     getQuestionResult();
-    // }, 2000); // 每隔2秒请求一次
-    // }
-
-    // function stopPolling() {
-    // if (pollingInterval.value) {
-    //     clearInterval(pollingInterval.value);
-    //     pollingInterval.value = null;
-    // }
-    // }
-
-    // async function submitQuestion() {
-    // submitDTO.examId = examId
-    // submitDTO.questionId = questionId
-    // await userSubmitService(submitDTO)
-    // currentTime = new Date().toLocaleString();
-    // userQuestionResultVO.value.pass = 3
-    // startPolling()
-    // }
-
-    // async function getQuestionResult() {
-    // const res = await getQuestionResultService(submitDTO.examId, submitDTO.questionId, currentTime)
-    // userQuestionResultVO.value = res.data
-    // if (userQuestionResultVO.value.pass !== 3) {
-    //     stopPolling();
-    // }
-    // }
+    const getQuestionResult = async () => {
+      const { data } = await getQuestionResultService(submitDTO.examId, submitDTO.questionId, currentTime)
+      userQuestionResultVO.value = data
+      if (userQuestionResultVO.value.pass !== 3) {
+        stopPolling();
+      }
+    }
 </script>
 
 <style lang="scss" scoped>

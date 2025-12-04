@@ -30,3 +30,11 @@ export const nextQuestionService = questionId =>
         method: 'get',
         params: { questionId }
     })
+
+
+export const getQuestionResultService =  (examId, questionId, currentTime) =>
+    service({
+        url: '/user/question/exe/result',
+        method: 'get',
+        params: { examId, questionId, currentTime }
+    })
