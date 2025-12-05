@@ -93,9 +93,10 @@ import { reactive, ref } from 'vue';
         ElMessage.success('退出成功')
     }
 
-    const goLogin = () => {
-        router.push('/c-oj/login')
-    }
+    const goLogin = () => router.push('/c-oj/login')
+    
+
+    const goMessage = () => router.push('/c-oj/home/user/message')
 
     const goMyExam = () => router.push('/c-oj/home/user/exam')
 

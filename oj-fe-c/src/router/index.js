@@ -35,6 +35,12 @@ const router = createRouter({
           name: 'userDetail',
           component: () => import('@/views/UserDetail.vue'),
           meta: { showBanner: false }
+        },
+        {
+          path: 'user/message',
+          name: 'userMessage',
+          component: () => import('@/views/UserMessage.vue'),
+          meta: { showBanner: false }
         }
       ]
     },
