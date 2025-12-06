@@ -69,7 +69,7 @@
 <script setup>
     import { reactive, ref } from "vue"
     import Selector from "@/components/QuestionSelector.vue"
-    import { getQuestionListService } from '@/api/question'
+    import { getQuestionListService, getHotQuestionListService } from '@/api/question'
     import { getToken } from "@/utils/cookie"
     import router from "@/router"
     import { getUserInfoService } from "@/api/user"
@@ -100,6 +100,15 @@
       total.value = result.total
     }
     getQuestionList()
+
+    const hotQuestionList = ref([])
+
+    const getHotQuestionList = async () => {
+      const hotRef = await getHotQuestionListService()
+      hotQuestionList.value = hotRef.data
+    }
+
+    getHotQuestionList()
 
     // 搜索/重置
     const onSearch = () => {

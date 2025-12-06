@@ -56,16 +56,28 @@
       </div>
     </div>
   </div>
+
+  <el-dialog v-model="dialogVisible" width="600px" top="30vh" :show-close="true" :close-on-click-modal="false"
+    :close-on-press-escape="false" class="oj-login-dialog-centor" center>
+    <el-table :data="examRankList">
+      <el-table-column label="排名" prop="examRank" />
+      <el-table-column label="用户昵称" prop="nickName" />
+      <el-table-column label="用户得分" prop="score" />
+    </el-table>
+    <el-pagination class="range_page" background layout="total, sizes, prev, pager, next, jumper" :total="rankTotal"
+      v-model:current-page="rankParams.pageNum" v-model:page-size="rankParams.pageSize" :page-sizes="[5, 10, 15, 20]"
+      @size-change="handleRankSizeChange" @current-change="handleRankCurrentChange" />
+  </el-dialog>
 </template>
 
 <script setup>
   import { reactive, ref } from 'vue'
   import { getExamListService } from '@/api/exam'
   import { ElMessage } from 'element-plus'
-  import { enterExamService } from '@/api/exam'
+  import { enterExamService, getExamRankListService } from '@/api/exam'
   import { getToken } from '@/utils/cookie'
   import { getUserInfoService } from '@/api/user'
-import router from '@/router'
+  import router from '@/router'
 
   
   const examList = ref([])
@@ -177,7 +189,36 @@ import router from '@/router'
     router.push(`/c-oj/answer?examId=${exam.examId}&examTitle=${exam.title}&examEndTime=${exam.endTime}`)
   }
 
-  
+  const rankParams = reactive({
+    examId: '',
+    pageNum: 1,
+    pageSize: 9,
+  })
+  const examRankList = ref([])
+  const rankTotal = ref(0)
+
+  // 分页
+  const handleRankSizeChange = newSize => {
+    rankParams.pageNum = 1
+    getExamRankList()
+  }
+
+  const handleRankCurrentChange = newPage => getExamRankList()
+
+  const dialogVisible = ref(false)
+
+  const getExamRankList = async() => {
+    const result = await getExamRankListService(rankParams)
+    examRankList.value = result.rows
+    rankTotal.value = result.total
+  }
+
+  const togglePopover = examId => {
+    dialogVisible.value = true
+    rankParams.examId = examId
+    getExamRankList()
+  }
+
 </script>
 
 <style lang="scss" scoped>

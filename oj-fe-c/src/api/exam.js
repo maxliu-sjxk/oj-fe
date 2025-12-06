@@ -45,3 +45,10 @@ export const examNextQuestionService = (examId, questionId) =>
         method: 'get',
         params: { examId, questionId }
     })
+
+export const getExamRankListService = params =>
+    service({
+        url: '/exam/rank/list',
+        method: 'get',
+        params
+    })

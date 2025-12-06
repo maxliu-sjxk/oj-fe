@@ -38,3 +38,10 @@ export const getQuestionResultService =  (examId, questionId, currentTime) =>
         method: 'get',
         params: { examId, questionId, currentTime }
     })
+
+export const getHotQuestionListService = () => 
+    service({
+        url: '/question/semiLogin/hotList',
+        method: 'get'
+    })
+
